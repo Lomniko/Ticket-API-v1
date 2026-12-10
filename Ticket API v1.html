@@ -1,0 +1,193 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ticket API v1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{
+  /* Одна колонка 860px; разделы открываются моноширинной меткой; таблицы скроллятся внутри себя */
+  --bg:#f6f8f7; --surface:#ffffff; --fg:#13201c; --muted:#5b6a64; --line:#dde4e1;
+  --accent:#0d7a62; --accent-soft:#e2f0ec; --code-bg:#edf2f0;
+  --ok:#1d7a4c; --err:#a3322b; --warn:#8a5a09;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1512; --surface:#151d1a; --fg:#e5ebe8; --muted:#97a69f; --line:#26312d;
+  --accent:#4fd0ad; --accent-soft:#15302a; --code-bg:#1a2320;
+  --ok:#5bc98c; --err:#f0877e; --warn:#e0b25c; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1512; --surface:#151d1a; --fg:#e5ebe8; --muted:#97a69f; --line:#26312d;
+  --accent:#4fd0ad; --accent-soft:#15302a; --code-bg:#1a2320;
+  --ok:#5bc98c; --err:#f0877e; --warn:#e0b25c; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:2.5rem 4rem}
+.page{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:2.25rem}
+h1{font-size:clamp(1.6rem,4vw,2.1rem);line-height:1.2;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:1.12rem;margin:0;letter-spacing:-.01em}
+p{margin:0}
+a{color:var(--accent)}
+.lede{color:var(--muted);max-width:62ch}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0}
+section{display:flex;flex-direction:column;gap:.85rem}
+header{display:flex;flex-direction:column;gap:.6rem;border-bottom:1px solid var(--line);padding-bottom:1.5rem}
+.badges{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem}
+.badge{font-family:var(--mono);font-size:.74rem;padding:.2rem .5rem;border:1px solid var(--line);border-radius:4px;color:var(--muted);background:var(--surface)}
+.badge.on{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+code{font-family:var(--mono);font-size:.86em;background:var(--code-bg);padding:.1rem .32rem;border-radius:3px;word-break:break-word}
+pre{font-family:var(--mono);font-size:.8rem;line-height:1.55;background:var(--code-bg);border:1px solid var(--line);
+  border-radius:6px;padding:.9rem 1rem;margin:0;overflow-x:auto}
+pre code{background:none;padding:0;font-size:1em;word-break:normal}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:30rem}
+th,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:none}
+td:first-child{white-space:nowrap}
+td code{white-space:nowrap}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.6rem}
+.num{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.7rem .85rem;min-width:0}
+.num b{display:block;font-size:1.3rem;font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.num span{font-size:.78rem;color:var(--muted)}
+dl{margin:0;display:flex;flex-direction:column;gap:.5rem}
+dt{font-family:var(--mono);font-size:.84rem;color:var(--accent)}
+dd{margin:0;color:var(--fg)}
+ul{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:.4rem}
+.note{border-left:2px solid var(--accent);padding-left:.9rem;color:var(--muted)}
+.code-ok{color:var(--ok);font-weight:600}
+.code-err{color:var(--err);font-weight:600}
+.code-warn{color:var(--warn);font-weight:600}
+footer{border-top:1px solid var(--line);padding-top:1.2rem;color:var(--muted);font-size:.84rem}
+</style>
+
+<div class="page">
+
+<header>
+  <p class="eyebrow">Ysell Support · внешний API</p>
+  <h1>Ticket API v1</h1>
+  <p class="lede">Доступ на чтение к тикетам препцентров FF-Box с полной историей. API отдаёт сырые факты, метрики и SLA считаются на стороне дашборда.</p>
+  <div class="badges">
+    <span class="badge on">только чтение</span>
+    <span class="badge">60 запросов/мин</span>
+    <span class="badge">UTC, ISO 8601</span>
+    <span class="badge">срок токена до 365 дней</span>
+  </div>
+</header>
+
+<section>
+  <p class="eyebrow">Доступ</p>
+  <pre><code>GET https://support.ysell.pro/api/v1/...
+Authorization: Bearer &lt;токен&gt;
+Accept: application/json</code></pre>
+  <p>Токен передаётся только заголовком, в URL его класть нельзя. Все ответы — JSON в обёртке <code>{"data": …}</code>, списки дополнены <code>links</code> и <code>meta</code>. Остаток лимита виден в заголовках <code>X-RateLimit-Limit</code> и <code>X-RateLimit-Remaining</code>.</p>
+  <p>Токен выпускает администратор Ysell Support на конкретного сотрудника, показывается он один раз. Срок задаётся при выпуске, максимум 365 дней; бессрочных токенов API не принимает.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Что видит токен</p>
+  <h2>Область — организация FF-Box</h2>
+  <p>Доступны тикеты, где препцентр организации <strong>получатель или отправитель</strong>: и входящие от клиентов, и исходящие с препцентров — по ним SLA тоже идёт. Тикет, где препцентров организации нет ни с одной стороны, отдаёт <code>404</code>; фильтрами область не расширяется. Новый препцентр достаточно привязать к организации в админке, перевыпускать токен не нужно.</p>
+  <p>Какие именно препцентры входят в область, показывает <code>/sites</code>, их число — <code>/me</code>. Данные есть с 01.01.2025, закрытые тикеты из выдачи не исключаются.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Эндпоинты</p>
+  <h2>Все методы — GET</h2>
+  <div class="scroll"><table>
+    <tr><th>URL</th><th>Что отдаёт</th></tr>
+    <tr><td><code>/me</code></td><td>пользователь, права токена, его организация и число препцентров</td></tr>
+    <tr><td><code>/tickets</code></td><td>список тикетов — основной эндпоинт выгрузки</td></tr>
+    <tr><td><code>/tickets/{id}</code></td><td>один тикет</td></tr>
+    <tr><td><code>/tickets/{id}/messages</code></td><td>переписка; <code>after_id</code> — только сообщения с бо́льшим id</td></tr>
+    <tr><td><code>/sites</code></td><td>препцентры организации: <code>id</code>, <code>name</code>, <code>type</code>, <code>url</code>, <code>status</code>, <code>group_ids</code></td></tr>
+    <tr><td><code>/agents</code></td><td>сотрудники поддержки: группы с ролями, основная группа, действующий график, «No schedule»</td></tr>
+    <tr><td><code>/schedules</code></td><td>графики: таймзона и интервалы по дням недели</td></tr>
+    <tr><td><code>/holidays</code></td><td>праздники организации</td></tr>
+    <tr><td><code>/sla-policies</code></td><td>SLA-политики: цели в рабочих минутах</td></tr>
+    <tr><td><code>/dictionaries</code></td><td>справочник статусов, тем и типов сообщений</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <p class="eyebrow">Фильтры</p>
+  <h2>GET /tickets</h2>
+  <div class="scroll"><table>
+    <tr><th>Параметр</th><th>Значения</th></tr>
+    <tr><td><code>status</code></td><td>через запятую: <code>open</code>, <code>in_progress</code>, <code>awaite_close</code>, <code>close</code>, <code>pending</code></td></tr>
+    <tr><td><code>side</code></td><td><code>all</code> (по умолчанию), <code>incoming</code> — на препцентры, <code>outgoing</code> — с препцентров</td></tr>
+    <tr><td><code>to_site_id</code><br><code>from_site_id</code></td><td>id препцентра или список через запятую; <code>0</code> — ysell-support</td></tr>
+    <tr><td><code>group_id</code></td><td>направление целиком: препцентры группы плюс препцентры её участников</td></tr>
+    <tr><td><code>responsible_id</code><br><code>author_id</code><br><code>replied_by_id</code></td><td>id участника (<code>ticket_users.id</code>); <code>replied_by_id</code> — кто написал хотя бы один ответ</td></tr>
+    <tr><td><code>subject</code></td><td>код темы из <code>/dictionaries</code></td></tr>
+    <tr><td><code>number</code></td><td>номер заказа или инвойса</td></tr>
+    <tr><td><code>created_from</code><br><code>created_to</code><br><code>updated_from</code><br><code>updated_to</code></td><td>даты</td></tr>
+    <tr><td><code>sort</code><br><code>direction</code></td><td><code>id</code>, <code>created_at</code>, <code>updated_at</code>, <code>status_updated_at</code> · <code>asc</code>, <code>desc</code></td></tr>
+    <tr><td><code>per_page</code><br><code>page</code></td><td>до 100 на страницу</td></tr>
+    <tr><td><code>include</code></td><td><code>messages</code>, <code>assignments</code>, <code>status_history</code></td></tr>
+  </table></div>
+  <p>Неверное значение возвращает <code>422</code> с указанием поля.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Карточка тикета</p>
+  <p><code>id</code>, <code>number</code> (номер заказа или инвойса), <code>subject</code> (код и подпись), <code>status</code> (код, подпись, <code>updated_at</code> — время последней смены), <code>from</code> и <code>to</code> (сайт с типом и адресом плюс компания), <code>author</code>, <code>responsible_users[]</code>, <code>rating</code> (<code>value</code> 1–3, <code>label</code>, <code>comment</code>, <code>rated_by</code>, <code>rated_at</code>), <code>created_via</code> (<code>widget</code>, <code>assistant</code>, <code>form</code>, <code>billing</code>, <code>support</code>), <code>messages_count</code>, <code>created_at</code>, <code>updated_at</code>.</p>
+  <h2>Блоки по <code>include</code></h2>
+  <dl>
+    <dt>messages[]</dt>
+    <dd>вся переписка по возрастанию <code>id</code>, включая системные сообщения: <code>type</code>, <code>author</code>, <code>message</code> (HTML, экранируйте при выводе), <code>attachments[]</code>, <code>source</code>, <code>created_at</code>, <code>edited_at</code>.</dd>
+    <dt>assignments[]</dt>
+    <dd>история назначений: кому достался тикет и <code>reason</code> — <code>primary</code>, <code>backup</code>, <code>escalation</code>, <code>fallback</code>, <code>prep_lead</code>; <code>replaced[]</code> — кого заменили и в каком он был статусе, <code>skipped[]</code> — кого пропустили и почему.</dd>
+    <dt>status_history[]</dt>
+    <dd>смены статуса: <code>from</code>, <code>to</code>, <code>author</code>, <code>at</code>.</dd>
+  </dl>
+  <p class="note">Блоки работают и на списке, и на одном тикете — запрос на каждый тикет не нужен.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Чего в ответе нет</p>
+  <ul>
+    <li>Контакты участников (email, telegram) не отдаются.</li>
+    <li><code>priority</code> и <code>tags</code> всегда <code>null</code> и <code>[]</code> — в Ysell Support их не ведут.</li>
+    <li>Учёт рабочего времени по тикету: данных в системе фактически нет.</li>
+    <li>Готовые метрики и SLA: расчёт на стороне дашборда, правила рабочего времени — в <code>/schedules</code>, <code>/holidays</code>, <code>/sla-policies</code>.</li>
+  </ul>
+</section>
+
+<section>
+  <p class="eyebrow">Выгрузка истории</p>
+  <pre><code>GET /tickets?created_from=2025-01-01&amp;per_page=100
+    &amp;sort=id&amp;direction=asc&amp;page=N
+    &amp;include=messages,assignments,status_history</code></pre>
+  <p>Сортировка по <code>id</code> устойчива: новые тикеты не сдвигают уже выгруженные страницы. Закрытые тикеты входят в выдачу по умолчанию. Сколько всего забирать — в <code>meta.total</code> и <code>meta.last_page</code>.</p>
+  <p>Замеры на реальных данных: страница из 100 тикетов со всеми тремя блоками весит около 18 МБ и отдаётся примерно за 10 секунд. Полная история — это сотни страниц, то есть порядка получаса и несколько гигабайт. Первую выгрузку лучше гнать в нерабочее время, дальше забирать инкрементально по <code>updated_from</code> (время прошлой успешной выгрузки). Если для метрик хватает <code>assignments</code> и <code>status_history</code>, не запрашивайте <code>messages</code>: основной объём даёт именно переписка.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Ошибки</p>
+  <div class="scroll"><table>
+    <tr><th>Код</th><th>Когда</th></tr>
+    <tr><td><span class="code-err">401</span></td><td>токена нет, он неверный или истёк</td></tr>
+    <tr><td><span class="code-err">403</span></td><td>попытка записи (токен только на чтение) или IP вне белого списка</td></tr>
+    <tr><td><span class="code-err">404</span></td><td>тикет вне области токена</td></tr>
+    <tr><td><span class="code-warn">422</span></td><td>неверный параметр фильтра</td></tr>
+    <tr><td><span class="code-warn">429</span></td><td>превышен лимит 60 запросов в минуту</td></tr>
+  </table></div>
+  <p>Единичные обрывы соединения возможны — повтор проходит, стоит заложить retry.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Как считается ожидание на нашей стороне</p>
+  <ul>
+    <li>Ожидание по неотвеченному тикету идёт по графику ответственного сотрудника поддержки; если ответственных несколько — по тому, у кого срок наступает раньше. Если тикет создал сам сотрудник поддержки (исходящий тикет препцентра) — по его графику.</li>
+    <li>По тикету на препцентр SLA идёт только тогда, когда ответственный — сотрудник поддержки или тикет переслали в поддержку.</li>
+    <li>Отпуск и статус Away отсчёт не останавливают: на паузу ставят только нерабочие часы графика и праздники.</li>
+  </ul>
+</section>
+
+<footer>Замеры выгрузки сняты на боевых данных в ноябре 2026. Полная документация: <code>docs/ticket-api.md</code> в репозитории Ysell Support.</footer>
+
+</div>
+
+</body></html>
